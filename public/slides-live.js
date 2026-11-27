@@ -73,8 +73,31 @@
           if(photos.some(a=>photos.some(b=>Math.abs(a.x-b.x)>width*.15)))mixedInset=inset;
         }else viewInset=inset;
       }
+      let columns=[];
+      if(mixedInset){
+        const bottom=Math.max(...photos.map(photo=>photo.y+photo.h));
+        const centers=[];
+        for(const x of photos.map(photo=>photo.x+photo.w/2).sort((a,b)=>a-b)){
+          if(!centers.length || x-centers.at(-1)>width*.12)centers.push(x);
+        }
+        const groups=centers.map(()=>[]);
+        const shapes=Array.from(node.querySelectorAll('.shape')).sort((a,b)=>parseFloat(a.style.top)-parseFloat(b.style.top));
+        for(const sh of shapes){
+          if(parseFloat(sh.style.top)<bottom-height*.08)continue;
+          const x=parseFloat(sh.style.left)+parseFloat(sh.style.width)/2;
+          const distances=centers.map(center=>Math.abs(x-center));
+          const distance=Math.min(...distances);
+          if(distance>width*.15)continue;
+          const group=groups[distances.indexOf(distance)];
+          for(const tag of sh.querySelectorAll('p')){
+            const line=clean(tag.textContent);
+            if(line && !group.includes(line))group.push(line);
+          }
+        }
+        if(groups.length>1 && groups.every(group=>group.length))columns=groups;
+      }
       const isOpening = /^(opening|ingreso de personajes)/.test(first);
-      return {id,category,lines,urls,songs,isOpening,crop,viewInset,mixed,mixedInset,image:image.href,
+      return {id,category,lines,urls,songs,isOpening,crop,viewInset,mixed,mixedInset,columns,image:image.href,
         full:base+'/export/png?pageid='+encodeURIComponent(id),
         source:base+'/edit#slide=id.'+encodeURIComponent(id)};
     });
@@ -109,6 +132,7 @@
       a.classList.add('mixed-slide');
       if(p.mixedInset && CSS.supports('object-view-box','inset(1%)')){
         img.src=p.image;img.style.objectViewBox='inset('+p.mixedInset+')';
+        a.dataset.view=p.image;a.dataset.viewInset=p.mixedInset;
       }
     }
     if(!p.mixed && p.crop && p.category==='personajes' && CSS.supports('object-view-box','inset(1%)')){
@@ -122,6 +146,15 @@
     const h=el('h2');addText(h,heading);a.append(img,h);
     const details=p.lines.slice(first===heading?1:0).filter(line=>line.toLowerCase()!==heading.toLowerCase()).join('\n');
     if(details){const note=el('p');addText(note,details);a.append(note)}
+    if(p.columns.length && a.dataset.viewInset){
+      const captions=el('span','','photo-captions');
+      for(const [name,...info] of p.columns){
+        const col=el('span');col.append(el('strong',name));
+        if(info.length)col.append(el('small',info.join(' · ')));
+        captions.append(col);
+      }
+      a.append(captions);
+    }
     return a;
   }
   async function deduplicate(pages) {
