@@ -78,6 +78,7 @@ if (dialog) {
     if (index === active || !slides[index]) return;
     active = index;
     const card = slides[index];
+    dialog.classList.toggle('show-original-labels', card.classList.contains('mixed-slide'));
     heading.textContent = card.querySelector('h2').textContent;
     const details = card.querySelector('p');
     notes.replaceChildren(...Array.from(details?.childNodes || [], node => node.cloneNode(true)));

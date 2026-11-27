@@ -48,6 +48,13 @@
         if (address && cells.length>1) songs.push([cells.slice(0,-1).filter(Boolean).join(' · ') || 'Escuchar canción',address]);
       }
       const width=parseFloat(node.style.width), height=parseFloat(node.style.height);
+      const captions=Array.from(node.querySelectorAll('.shape')).map(shape=>({
+        name:clean(shape.querySelector('p')?.textContent || '').toLowerCase(),
+        cx:(parseFloat(shape.style.left)+parseFloat(shape.style.width)/2)/width,
+        y:parseFloat(shape.style.top)/width
+      })).filter(c=>c.name);
+      const mixed=category!=='show' && captions.some(a=>captions.some(b=>
+        a.name!==b.name && Math.abs(a.cx-b.cx)>.19 && Math.abs(a.y-b.y)<.10));
       const photos=Array.from(node.querySelectorAll('.shape[role="img"]'),sh=>({
         x:parseFloat(sh.style.left), y:parseFloat(sh.style.top),
         w:parseFloat(sh.style.width), h:parseFloat(sh.style.height)
@@ -57,14 +64,17 @@
       photos.sort((a,b)=>cx===null ? a.x-b.x : Math.abs(a.x+a.w/2-cx)-Math.abs(b.x+b.w/2-cx));
       const box=photos[0];
       const crop=box && [box.y/height,1-(box.x+box.w)/width,1-(box.y+box.h)/height,box.x/width].map(x=>(Math.max(0,x)*100).toFixed(2)+'%').join(' ');
-      let viewInset='';
-      if(photos.length && lines.length && lines.every(line=>line.toLowerCase()===lines[0].toLowerCase())){
+      let viewInset='', mixedInset='';
+      if(photos.length && (mixed || (lines.length && lines.every(line=>line.toLowerCase()===lines[0].toLowerCase())))){
         const left=Math.min(...photos.map(p=>p.x)),top=Math.min(...photos.map(p=>p.y));
         const right=Math.max(...photos.map(p=>p.x+p.w)),bottom=Math.max(...photos.map(p=>p.y+p.h));
-        viewInset=[top/height,1-right/width,1-bottom/height,left/width].map(v=>(Math.max(0,v)*100)+'%').join(' ');
+        const inset=[top/height,1-right/width,1-bottom/height,left/width].map(v=>(Math.max(0,v)*100)+'%').join(' ');
+        if(mixed){
+          if(photos.some(a=>photos.some(b=>Math.abs(a.x-b.x)>width*.15)))mixedInset=inset;
+        }else viewInset=inset;
       }
       const isOpening = /^(opening|ingreso de personajes)/.test(first);
-      return {id,category,lines,urls,songs,isOpening,crop,viewInset,image:image.href,
+      return {id,category,lines,urls,songs,isOpening,crop,viewInset,mixed,mixedInset,image:image.href,
         full:base+'/export/png?pageid='+encodeURIComponent(id),
         source:base+'/edit#slide=id.'+encodeURIComponent(id)};
     });
@@ -94,11 +104,17 @@
       a.append(link('Ver ficha original',p.source));return a;
     }
     const a=el('a','','card');a.href=p.full;a.dataset.pageId=p.id;
-    const img=new Image();img.alt='';img.loading='lazy';img.src=p.image;
-    if(p.crop && p.category==='personajes' && CSS.supports('object-view-box','inset(1%)')){
+    const img=new Image();img.alt='';img.loading='lazy';img.src=p.mixed?p.full:p.image;
+    if(p.mixed){
+      a.classList.add('mixed-slide');
+      if(p.mixedInset && CSS.supports('object-view-box','inset(1%)')){
+        img.src=p.image;img.style.objectViewBox='inset('+p.mixedInset+')';
+      }
+    }
+    if(!p.mixed && p.crop && p.category==='personajes' && CSS.supports('object-view-box','inset(1%)')){
       img.style.objectViewBox='inset('+p.crop+')';a.classList.add('portrait');
     }
-    if(p.viewInset && CSS.supports('object-view-box','inset(1%)')){
+    if(!p.mixed && p.viewInset && CSS.supports('object-view-box','inset(1%)')){
       a.dataset.view=p.image;a.dataset.viewInset=p.viewInset;
     }
     const first=p.lines[0] || '';
@@ -170,7 +186,7 @@
           revision=deck.revision;
         }
         // Google rotates signed artwork URLs independently of the slide revision.
-        const fresh=new Map(deck.pages.map(p=>[p.id,p.image]));
+        const fresh=new Map(deck.pages.map(p=>[p.id,p.mixed && !p.mixedInset?p.full:p.image]));
         for(const card of deckNav.parentElement.querySelectorAll('[data-page-id]')){
           const img=card.querySelector('img'),url=fresh.get(card.dataset.pageId);
           if(url && url!==img.src && (!img.complete || !img.naturalWidth))img.src=url;
