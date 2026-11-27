@@ -1,0 +1,15 @@
+.perfil-ingenio{margin:clamp(.8rem,2vw,1.7rem) 0 2rem;overflow:hidden;border:1px solid #403366;border-radius:24px;background:radial-gradient(ellipse at top,#35205a 0%,#181036 62%,#100d29 100%);text-align:center}
+.foto-escenario{height:clamp(124px,14vw,185px);background:linear-gradient(to bottom,transparent 28%,#181036e6 100%),url("escenario.webp") center 30% / cover}
+.sello-ingenio{position:relative;display:flex;align-items:center;justify-content:center;width:min(78%,390px);margin:-48px auto 0;padding:clamp(21px,3vw,30px) clamp(26px,4vw,48px);background:#100a30;border-radius:100px;border:1px solid #706297;box-shadow:0 10px 30px #07031a55}
+.sello-ingenio img{display:block;width:100%;height:auto}
+.actividad{font-size:1.25rem;font-weight:640;margin:1rem auto .45rem}
+.bio{margin:auto;padding:0 1rem;max-width:58ch;line-height:1.45;color:#ddd8ee;text-wrap:pretty}
+.canales{display:flex;justify-content:center;gap:clamp(.9rem,2vw,1.4rem);padding:1.1rem 0 1.6rem}
+.canales a{display:block;border-radius:100%;box-shadow:0 3px 0 #776c98,0 6px 12px #08051b88;transition:transform .15s}
+.canales img{display:block;width:46px;height:46px}.canales a:hover{transform:translateY(-2px)}
+.titulo-catalogo{font-size:clamp(1.8rem,3.7vw,3rem);letter-spacing:-.045em}
+.hero .volver-inicio{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;padding:.55rem 1.05rem;border-radius:.9rem;border:1px solid #b6abff90;color:#fff;background:linear-gradient(165deg,#6151b7 0%,#49368f 52%,#302069 100%);box-shadow:inset 0 1px 0 #ffffff40,0 4px 0 #22154f,0 7px 15px #07021b66;text-decoration:none;font-weight:650;line-height:1.2;margin-bottom:.45rem}
+.volver-inicio::before{content:"";width:.5rem;height:.5rem;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.hero .volver-inicio:hover{filter:brightness(1.12)}.hero .volver-inicio:active{transform:translateY(3px);box-shadow:0 1px 0 #22154f}
+.canales a:focus-visible,.hero .volver-inicio:focus-visible{outline:3px solid #91d9ff;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.canales a{transition:none}}
