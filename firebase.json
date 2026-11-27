@@ -1,0 +1,1 @@
+{"hosting":{"site":"tematica-ingenio","public":"public","ignore":["firebase.json","**/.*","**/node_modules/**","catalogo.js"],"headers":[{"source":"**/*.@(jpg|webp)","headers":[{"key":"Cache-Control","value":"public,max-age=86400"}]}]}}
