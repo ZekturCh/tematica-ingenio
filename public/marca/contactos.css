@@ -13,3 +13,5 @@
 .hero .volver-inicio:hover{filter:brightness(1.12)}.hero .volver-inicio:active{transform:translateY(3px);box-shadow:0 1px 0 #22154f}
 .canales a:focus-visible,.hero .volver-inicio:focus-visible{outline:3px solid #91d9ff;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.canales a{transition:none}}
+
+.drive-status{font-size:.9rem;color:#c9c6df;margin:.8rem 0 -.8rem}

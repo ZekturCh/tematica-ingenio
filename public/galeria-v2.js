@@ -1,11 +1,11 @@
 const search = document.querySelector('input[type=search]');
-const cards = Array.from(document.querySelectorAll('.card, .opening'));
+let cards = Array.from(document.querySelectorAll('.card, .opening'));
 const count = document.querySelector('.count');
 function normalize(text) {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
-const terms = cards.map(card => normalize(card.textContent + ' ' + (card.dataset.terms || '')));
-const sections = Array.from(document.querySelectorAll('.category-nav button'));
+let terms = cards.map(card => normalize(card.textContent + ' ' + (card.dataset.terms || '')));
+let sections = Array.from(document.querySelectorAll('.category-nav button'));
 let group = sections[0]?.dataset.group;
 function selectGroup(button) {
   group = button.dataset.group;
@@ -32,6 +32,19 @@ function filter() {
 search.addEventListener('input', filter);
 if (sections.length) selectGroup(sections.find(item => "#" + item.dataset.group === location.hash) || sections[0]);
 else filter();
+function reindexCatalog() {
+  const query = search.value;
+  cards = Array.from(document.querySelectorAll('.card, .opening'));
+  terms = cards.map(card => normalize(card.textContent + ' ' + (card.dataset.terms || '')));
+  sections = Array.from(document.querySelectorAll('.category-nav button'));
+  for (const button of sections) button.onclick = () => {
+    selectGroup(button);
+    history.replaceState(null, "", "#" + group);
+  };
+  if (sections.length) selectGroup(sections.find(button => button.dataset.group === group) || sections[0]);
+  search.value = query;
+  filter();
+}
 const dialog = document.querySelector('dialog');
 if (dialog) {
   dialog.className = 'viewer';
