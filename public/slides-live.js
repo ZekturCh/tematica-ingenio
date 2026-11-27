@@ -36,7 +36,7 @@
       const intro = (!index && !first) || /^(tematica\b|presentacion\b|personajes$|opening\b|ingreso de personajes|condiciones|recomendaciones|contacto)/.test(first) ||
         (index === 1 && lines.join(' ').length > 175);
       let category = 'personajes';
-      if (intro) category='show';
+      if (intro || (index<4 && /^carnaval brasil$/i.test(clean(lines.join(' '))))) category='show';
       else if (/cotillon/.test(normalize(lines.join(' '))) || /^(accesorio|cuadro|marco (de|para) foto|alas (led|negras)|chaleco|cascos |vincha|sombreros |lentes |tutu led)/.test(first)) category='accesorios';
       else if (!first) category=previousGroup;
       previousGroup = category;
@@ -52,11 +52,19 @@
         x:parseFloat(sh.style.left), y:parseFloat(sh.style.top),
         w:parseFloat(sh.style.width), h:parseFloat(sh.style.height)
       })).filter(b=>b.h>height*.4 && b.w>width*.2 && b.w<width*.91 && b.x>=0 && b.y>=0 && b.x+b.w<=width+1 && b.y+b.h<=height+1);
-      photos.sort((a,b)=>a.x-b.x);
+      const titleShape=Array.from(node.querySelectorAll('.shape')).find(shape=>clean(shape.textContent).toLowerCase()===lines[0]?.toLowerCase());
+      const cx=titleShape ? parseFloat(titleShape.style.left)+parseFloat(titleShape.style.width)/2 : null;
+      photos.sort((a,b)=>cx===null ? a.x-b.x : Math.abs(a.x+a.w/2-cx)-Math.abs(b.x+b.w/2-cx));
       const box=photos[0];
       const crop=box && [box.y/height,1-(box.x+box.w)/width,1-(box.y+box.h)/height,box.x/width].map(x=>(Math.max(0,x)*100).toFixed(2)+'%').join(' ');
+      let viewInset='';
+      if(photos.length && lines.length && lines.every(line=>line.toLowerCase()===lines[0].toLowerCase())){
+        const left=Math.min(...photos.map(p=>p.x)),top=Math.min(...photos.map(p=>p.y));
+        const right=Math.max(...photos.map(p=>p.x+p.w)),bottom=Math.max(...photos.map(p=>p.y+p.h));
+        viewInset=[top/height,1-right/width,1-bottom/height,left/width].map(v=>(Math.max(0,v)*100)+'%').join(' ');
+      }
       const isOpening = /^(opening|ingreso de personajes)/.test(first);
-      return {id,category,lines,urls,songs,isOpening,crop,image:image.href,
+      return {id,category,lines,urls,songs,isOpening,crop,viewInset,image:image.href,
         full:base+'/export/png?pageid='+encodeURIComponent(id),
         source:base+'/edit#slide=id.'+encodeURIComponent(id)};
     });
@@ -90,10 +98,13 @@
     if(p.crop && p.category==='personajes' && CSS.supports('object-view-box','inset(1%)')){
       img.style.objectViewBox='inset('+p.crop+')';a.classList.add('portrait');
     }
+    if(p.viewInset && CSS.supports('object-view-box','inset(1%)')){
+      a.dataset.view=p.image;a.dataset.viewInset=p.viewInset;
+    }
     const first=p.lines[0] || '';
     const heading=first.length<=110 && first || theme;
     const h=el('h2');addText(h,heading);a.append(img,h);
-    const details=p.lines.slice(first===heading?1:0).join('\n');
+    const details=p.lines.slice(first===heading?1:0).filter(line=>line.toLowerCase()!==heading.toLowerCase()).join('\n');
     if(details){const note=el('p');addText(note,details);a.append(note)}
     return a;
   }

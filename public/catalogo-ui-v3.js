@@ -113,7 +113,8 @@ if (dialog) {
       const photo = new Image();
       photo.loading = Math.abs(index - i) < 2 ? 'eager' : 'lazy';
       photo.alt = card.querySelector('h2').textContent;
-      photo.src = card.href;
+      photo.src = card.dataset.view || card.href;
+      if (card.dataset.viewInset) photo.style.objectViewBox = 'inset(' + card.dataset.viewInset + ')';
       photo.draggable = false;
       return photo;
     }));
