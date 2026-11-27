@@ -1,21 +1,37 @@
 const search = document.querySelector('input[type=search]');
-const cards = Array.from(document.querySelectorAll('.card'));
+const cards = Array.from(document.querySelectorAll('.card, .opening'));
 const count = document.querySelector('.count');
 function normalize(text) {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 const terms = cards.map(card => normalize(card.textContent + ' ' + (card.dataset.terms || '')));
+const sections = Array.from(document.querySelectorAll('.category-nav button'));
+let group = sections[0]?.dataset.group;
+function selectGroup(button) {
+  group = button.dataset.group;
+  sections.forEach(item => {
+    const selected = item === button;
+    item.setAttribute('aria-pressed', String(selected));
+    document.getElementById(item.dataset.group).hidden = !selected;
+  });
+  search.value = '';
+  search.placeholder = 'Buscar en ' + button.textContent.toLowerCase();
+  search.setAttribute('aria-label', search.placeholder);
+  filter();
+}
+sections.forEach(button => button.onclick = () => { selectGroup(button); history.replaceState(null, "", "#" + group); });
 function filter() {
   const query = normalize(search.value.trim());
   let visible = 0;
   cards.forEach((card, i) => {
-    card.hidden = !terms[i].includes(query);
+    card.hidden = (group && card.closest('.group-panel')?.id !== group) || !terms[i].includes(query);
     if (!card.hidden) visible++;
   });
   count.textContent = visible ? visible + ' ' + (visible === 1 ? count.dataset.unit.slice(0, -1) : count.dataset.unit) : 'Sin resultados. Prueba con otro nombre.';
 }
 search.addEventListener('input', filter);
-filter();
+if (sections.length) selectGroup(sections.find(item => "#" + item.dataset.group === location.hash) || sections[0]);
+else filter();
 const dialog = document.querySelector('dialog');
 if (dialog) {
   dialog.className = 'viewer';
@@ -73,11 +89,11 @@ if (dialog) {
       move(event.key === 'ArrowLeft' ? -1 : 1);
     }
   });
-  document.querySelector('.gallery').addEventListener('click', event => {
+  document.querySelector('main').addEventListener('click', event => {
     const link = event.target.closest('a.card');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    slides = cards.filter(card => !card.hidden);
+    slides = cards.filter(card => !card.hidden && card.matches('a.card'));
     const index = slides.indexOf(link);
     active = -1;
     track.replaceChildren(...slides.map((card, i) => {
